@@ -9,11 +9,11 @@ Written <date>
 - Out:
 
 ## Expected results
-- E1   <- one numbered item per result. Tag the test that proves it with the comment `# verifies: <this file's name without .md>/E1`. Changing this section after `report.py` ran needs a new report
+- E1   <- one numbered item per result. Tag the test that proves it with the comment `verifies: <this file's name without .md>/E1`
 
 ## Finish line
 - Regression Test · Mutation Test · Requirements Traceability
-<- the checks this work must satisfy; names as printed by `core.py rules`, and nothing else on that line. Changing it after `report.py` ran needs a new report (and `core.py plan` again)
+<- the checks this work must satisfy; names from the rule table in references/verify.md, and nothing else on that line
 
 ## Tools
 - Building:
@@ -26,4 +26,6 @@ Written <date>
 - Independent review gate: off   <- to switch it on: `on (<date> "<user's words>")`
 
 ## Results
-- What was run, and what it was compared against:
+- Checks picked (required / recommended, and why):
+- Mutant list:
+- Verdict:
