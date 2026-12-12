@@ -4,23 +4,18 @@
 
 A coding agent says "done" from memory. OQA makes it prove it: every check leaves a row of evidence tied to a fingerprint of the code it looked at, and the verdict `DONE` / `INCOMPLETE` is built from that evidence alone. Change one line afterwards and the evidence is stale — the verdict goes back to `INCOMPLETE` until the checks run again.
 
-OQA is a skill and four review agents — instructions only. It ships no scripts, installs nothing, and runs nothing of its own: the checks use git, your project's own test commands, and Claude Code subagents.
+OQA is a skill and four review agents — instructions only. It ships no scripts, adds nothing to the machine, and runs nothing of its own: the checks use git, your project's own test commands, and Claude Code subagents.
 
 ## Quick start
 
-```
-/plugin marketplace add junho0311/oqa
-/plugin install oqa@oqa
-```
-
-Then, in a project under git, ask Claude:
+Add OQA from the plugin directory in Claude Code. Then, in a project under git, ask Claude:
 
 > verify this change with OQA
 
 Claude writes a short spec with you (what should be true when the work is done), you approve it, and Claude runs the checks and reports the verdict.
 
 - **Needs:** git, and a test suite that runs from a command line.
-- **Works on:** any language. Mutation testing uses the project's own mutation tool when one is installed; otherwise Claude makes the mutants by hand in a throw-away copy.
+- **Works on:** any language. Mutation testing uses the project's own mutation tool when the project already has one; otherwise Claude makes the mutants by hand in a throw-away copy.
 
 ## What it does
 
@@ -58,13 +53,13 @@ Everything lives under `.oqa/`, as Markdown:
 
 - **Your test commands**, in the repository and in throw-away copies of it outside the repository (for mutation testing). Mutants are never written into the repository itself.
 - **git**, read-only except for a temporary index file used to compute the code fingerprint.
-- **Your project's mutation or coverage tool**, only if it is already installed. OQA does not install one.
+- **Your project's mutation or coverage tool**, only if the project already has one. OQA does not add one.
 
-No network access of its own, no downloads, no credentials, no hooks.
+No network access of its own, no credentials, no hooks.
 
 ## Privacy
 
-- **OQA collects nothing.** There is no server, no account, no analytics and no telemetry. The author receives no data from anyone who installs it.
+- **OQA collects nothing.** There is no server, no account, no analytics and no telemetry. The author receives no data from anyone who uses it.
 - **What is written stays in your repository**, under `.oqa/`. OQA does not record git author names or e-mail addresses, the account name or the machine name.
 - **The review subagents are Claude Code subagents.** When one runs, the code it reads goes to the model exactly as in any other Claude Code session, under the terms of your own Claude plan. OQA adds no other recipient.
 

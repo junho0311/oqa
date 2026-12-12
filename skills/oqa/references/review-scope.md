@@ -1,7 +1,7 @@
 # Review scope — a starting point (not a fixed list)
 
 **Every review looks at this one table** — laying out the structure of a system before a review, the scope handed to a review agent or a
-blind-check agent, and the "what was looked at and what was not" of the verification stage ([verify.md](verify.md)).
+blind-check agent, and the "what was looked at and what was not" of the verification stage (`verify.md`, next to this file).
 
 This table is a **starting point**. For each target: (1) sweep it with this table, (2) add the items only that target has (mark them with +),
 (3) leave what does not apply as "not applicable (reason)", and (4) check separately "is there more to look at outside the table" before using it.
@@ -36,9 +36,9 @@ The items in the third column are examples — change them into the words that f
 | Security | Access | authentication, permissions, separation of roles |
 | | Secrets and leaks | storage of secrets, logs, exports, ways out to the outside |
 | | Input and exposure | input validation, injection, ports, bind address, external scripts |
-| | Supply chain | dependency packages, installation, versions |
+| | Supply chain | dependency packages, where they come from, versions |
 | Deployment and operation | Build and packaging | what goes out and what is left out, size, forbidden words |
-| | Environment and settings | target machines, managed settings, installation constraints |
+| | Environment and settings | target machines, managed settings, setup constraints |
 | | Operation | backup, recovery, audit log, monitoring, procedures |
 | Outputs and documents | Outputs | generated files, reports, exports |
 | | Documents | README, design, structure, maintenance, how-to, handover — **disagreement with reality** |
@@ -57,9 +57,9 @@ Being on the list does not mean "looked at". Write for each item the depth that 
 
 | Depth | Meaning | In practice |
 |---|---|---|
-| **Run** | run in a working copy and keep the result | Python scripts, the target's own tests, a local server (127.0.0.1), a browser driver the project already has, read-only queries on a local database |
+| **Run** | run in a working copy and keep the result | Python scripts, the target's own tests, a server running on this machine only, a browser driver the project already has, read-only queries on a local database |
 | **Read only** | read the file, quote and reason. Nothing was run | code, documents, settings, prompts, deployment settings, security (only what reading shows — this is not a security audit) |
-| **Not supported** | there is no way — write "not seen (reason)" and do not fill it in by guessing | reproducing on production systems you do not own, browsers that are not installed, penetration testing, fetching outside standards on your own |
+| **Not supported** | there is no way — write "not seen (reason)" and do not fill it in by guessing | reproducing on production systems you do not own, browsers that are not on the machine, penetration testing, outside standards nobody handed you |
 
 Word-processor files, spreadsheets, PDFs and images can be quoted only through a tool that converted them — write the converting tool and what may have been lost together with the quote.
 
@@ -74,7 +74,7 @@ Word-processor files, spreadsheets, PDFs and images can be quoted only through a
 | Backend | Is what was returned the same as what was actually stored / when storing fails, does the response say so / paths that skip a check, boundary values, concurrent requests / does the total survive across two steps / do the database constraints really stop what the code relies on |
 | Frontend | Can the main flow be finished, and what is shown on failure / is what the screen says the same as what is stored / empty state, long text, pressing twice / can something be reached by its address alone that should not be seen |
 | AI and prompts | In how many places is the model called / the expected answer shape, and what if it comes differently / where is the result used as fact, and who confirms it / the ways keys and data leave |
-| Security | Who can do what, and is it stopped on the server / where are the secrets, and do they leak through logs or exports / what goes out and where to / is input checked before it reaches a query or a command / which port is opened **on which address** (127.0.0.1 only) |
+| Security | Who can do what, and is it stopped on the server / where are the secrets, and do they leak through logs or exports / what goes out and where to / is input checked before it reaches a query or a command / which port is opened **on which address** (this machine only, or every network) |
 | Deployment and operation | What goes out and what is left out, and does something go out that must not / settings that differ per environment, things missing in this environment / backup, recovery, monitoring |
 | Outputs and documents | Is the conclusion stronger than its basis / was the source text carried over with its provisos / do the numbers match the data and share the same denominator / does the document disagree with the real system / can the reader judge and act |
 | Tests and quality | What do the tests guard, and do they bite when the rule is broken / was the expected value built with a yardstick different from the code / is there a happy path and a failure in the middle / is something untested spoken of as tested |

@@ -9,7 +9,7 @@ OQA replaces "I think it's done" with a verdict built from recorded evidence.
 Every result is written down with a **fingerprint of the code it looked at**; changing one line makes all earlier evidence stale.
 The verdict is `DONE` only when every required check has good evidence for the code as it is now and the user approved the spec.
 
-OQA is a procedure, not a program: it ships no scripts and installs nothing. The checks run with the project's own test command, git, and the review agents of this plugin. That means it holds only as far as it is followed — **when a step cannot be done, say so; never fill it in from expectation.**
+OQA is a procedure, not a program: it ships no scripts and adds nothing to the machine. The checks run with the project's own test command, git, and the review agents of this plugin. That means it holds only as far as it is followed — **when a step cannot be done, say so; never fill it in from expectation.**
 
 `<root>` below is the root of the git repository being verified. Its working state lives in `<root>/.oqa/`.
 

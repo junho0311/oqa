@@ -1,11 +1,9 @@
 {
   "name": "oqa",
   "displayName": "OQA",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Evidence-based verification for code changes: picks the checks a change needs, breaks the changed lines on purpose to see that the tests notice, traces requirements to tests, and only says DONE when evidence recorded against the current code fingerprint exists.",
   "author": { "name": "junho" },
-  "homepage": "https://github.com/junho0311/oqa",
-  "repository": "https://github.com/junho0311/oqa",
   "license": "MIT",
   "keywords": ["verification", "mutation-testing", "testing", "code-review", "qa"]
 }

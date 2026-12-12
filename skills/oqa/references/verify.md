@@ -3,7 +3,7 @@
 How OQA's checks work, what counts as evidence, and in which order to run them.
 Decide **before starting** what you will look at to call the work done — not after the implementation is finished.
 
-`<root>` is the root of the repository being verified. OQA uses only what is already there: git, the project's own test commands, and the agents of this plugin. It installs nothing.
+`<root>` is the root of the repository being verified. OQA uses only what is already there: git, the project's own test commands, and the agents of this plugin. It adds nothing to the machine.
 
 ---
 
@@ -17,7 +17,7 @@ Decide **before starting** what you will look at to call the work done — not a
 
 ## Fake operation — the worst failure
 
-Talking as if a tool that is not installed had been called, and making up its result, is something that really happens.
+Talking as if a tool that is not there had been called, and making up its result, is something that really happens.
 A verification that runs fake is worse than none: without it the item stays "not confirmed", with a fake run **it is recorded as confirmed**.
 
 | Situation | What to do |
@@ -130,7 +130,7 @@ When a check has several rows with the fingerprint now, the latest one counts.
 
 A test suite that passes says nothing about whether it would notice a mistake. Mutation testing makes small mistakes on purpose in the changed lines and checks that a test fails.
 
-**If the project already has a mutation tool installed** (mutmut, Cosmic Ray, Stryker, PIT, cargo-mutants, go-mutesting, Infection, …), use it on the changed lines and copy its counts into the row. Do not install one without asking the user.
+**If the project already uses a mutation-testing tool** (its configuration or documentation says so), use it on the changed lines and copy its counts into the row. Do not add one to the project without asking the user.
 
 **Otherwise, by hand:**
 
@@ -295,7 +295,7 @@ The checks above work on a change. For an unfamiliar repository, or "something i
 2. With the project's coverage tool if there is one, list files and functions no test runs through
 3. Mutate a sample of a few lines per file (in a copy) to see where the tests bite. This is a map, not a verdict — the sample is allowed here and only here
 4. Rank modules by risk: low coverage × survived mutants × size at the top. A cell that was not measured reads "not measured", never 0
-5. Start reasoning reviews from the top, **module by module** (given everything at once the review turns shallow), with the targets in [review-scope.md](review-scope.md)
+5. Start reasoning reviews from the top, **module by module** (given everything at once the review turns shallow), with the targets in `review-scope.md` (next to this file)
 
 Row: `Baseline`, result `done`, basis the ranking's top modules.
 
@@ -325,7 +325,7 @@ Before closing a requirement or a judgement as "satisfied" or "correct", make **
 ## Review is measuring, not reading
 
 Reading a long file a few lines at a time yields little; the defects at that layer come out by **measuring** (the `silent-review` agent counts writers against readers).
-Write down what was looked at and to which depth (run, read only, not supported) with the table in [review-scope.md](review-scope.md).
+Write down what was looked at and to which depth (run, read only, not supported) with the table in `review-scope.md`.
 
 - **Predict the answer before running.** That is what turns into review sense
 - **Write down what is right as intended, too.** The next person does not dig through the same place again
