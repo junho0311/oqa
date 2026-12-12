@@ -32,22 +32,22 @@ What a verdict looks like when one added line can be broken without any test fai
 | check | required | state | latest row |
 |---|---|---|---|
 | Regression Test | yes | ok | pass — 48 passed |
-| Mutation Test | yes | failed | fail — 14 mutants, 13 killed, 1 survived (calc.py:41 `<` → `<=`) |
+| Mutation Test | yes | failed | fail — 14 mutants, 13 killed, 1 survived (calc line 41 `<` → `<=`) |
 | Requirements Traceability | yes | ok | pass — E1, E2 traced |
 
-INCOMPLETE — Mutation Test failed: calc.py:41 survived.
+INCOMPLETE — Mutation Test failed: calc line 41 survived.
 ```
 
 ## What OQA keeps in your repository
 
-Everything lives under `.oqa/`, as Markdown:
+Everything lives in a `.oqa` folder, as Markdown files:
 
 | File | Purpose |
 |---|---|
-| `tests.md` | how to run the tests, with pass counts and run times |
-| `specs/*.md`, `current` | specs with expected results, finish line, approval, and the verdict |
-| `evidence.md` | one row per check run: date, check, fingerprint, result, what was counted |
-| `findings.md` | review findings and how each was closed |
+| `tests` | how to run the tests, with pass counts and run times |
+| `specs`, `current` | specs with expected results, finish line, approval, and the verdict |
+| `evidence` | one row per check run: date, check, fingerprint, result, what was counted |
+| `findings` | review findings and how each was closed |
 
 ## What runs on your machine
 
@@ -60,7 +60,7 @@ No network access of its own, no credentials, no hooks.
 ## Privacy
 
 - **OQA collects nothing.** There is no server, no account, no analytics and no telemetry. The author receives no data from anyone who uses it.
-- **What is written stays in your repository**, under `.oqa/`. OQA does not record git author names or e-mail addresses, the account name or the machine name.
+- **What is written stays in your repository**, in the `.oqa` folder. OQA does not record git author names, contact details, the account name or the machine name.
 - **The review subagents are Claude Code subagents.** When one runs, the code it reads goes to the model exactly as in any other Claude Code session, under the terms of your own Claude plan. OQA adds no other recipient.
 
 ## Limits — read before relying on it
@@ -75,7 +75,6 @@ No network access of its own, no credentials, no hooks.
 ## Layout
 
 ```
-.claude-plugin/plugin.json
 skills/oqa/            the skill, the spec template, reference docs
 agents/                silent-review, reasoning-review, reasoning-refute, blind-check
 ```

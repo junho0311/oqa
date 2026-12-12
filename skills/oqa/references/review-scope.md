@@ -1,7 +1,7 @@
 # Review scope — a starting point (not a fixed list)
 
 **Every review looks at this one table** — laying out the structure of a system before a review, the scope handed to a review agent or a
-blind-check agent, and the "what was looked at and what was not" of the verification stage (`verify.md`, next to this file).
+blind-check agent, and the "what was looked at and what was not" of the verification stage (the `verify` reference, next to this file).
 
 This table is a **starting point**. For each target: (1) sweep it with this table, (2) add the items only that target has (mark them with +),
 (3) leave what does not apply as "not applicable (reason)", and (4) check separately "is there more to look at outside the table" before using it.
@@ -44,7 +44,7 @@ The items in the third column are examples — change them into the words that f
 | | Documents | README, design, structure, maintenance, how-to, handover — **disagreement with reality** |
 | Tests and quality | Tests | what they guard, whether they bite (mutation), missing tests, fixtures |
 | | Checks | load checks, UI checks, style checks, false alarms |
-| Way of working | Collaboration | version control, review, handover, AI instructions (AGENTS files, skills, hooks) |
+| Way of working | Collaboration | version control, review, handover, AI instructions (agent instruction files, skills, automations) |
 | | Compliance | personal data, licenses, security policies |
 
 **(4) Check outside the table** — sweep once more through the concerns that come out of the target's README, design documents, recently recorded
@@ -57,7 +57,7 @@ Being on the list does not mean "looked at". Write for each item the depth that 
 
 | Depth | Meaning | In practice |
 |---|---|---|
-| **Run** | run in a working copy and keep the result | Python scripts, the target's own tests, a server running on this machine only, a browser driver the project already has, read-only queries on a local database |
+| **Run** | run in a working copy and keep the result | the target's own scripts and tests, a server running on this machine only, a browser driver the project already has, read-only queries on a local database |
 | **Read only** | read the file, quote and reason. Nothing was run | code, documents, settings, prompts, deployment settings, security (only what reading shows — this is not a security audit) |
 | **Not supported** | there is no way — write "not seen (reason)" and do not fill it in by guessing | reproducing on production systems you do not own, browsers that are not on the machine, penetration testing, outside standards nobody handed you |
 

@@ -14,7 +14,7 @@ nothing outside the copy was opened shows how the agent behaved, not that the wa
 ## What you receive
 
 One copy folder — inside:
-- `0_question.md` — what to judge (the question and the scope). It holds no conclusion
+- `0_question` — what to judge (the question and the scope). It holds no conclusion
 - `target/` — what is to be judged (code, documents, UI text, tables)
 - `criteria/` — the basis to compare against (requirements, rules, source documents, decisions)
 
@@ -26,7 +26,7 @@ One copy folder — inside:
 
 ## What you do
 
-1. Read `0_question.md` to the end. Then read `criteria/` to the end and `target/` to the end
+1. Read `0_question` to the end. Then read `criteria/` to the end and `target/` to the end
 2. See whether the criteria are the right yardstick for this question — if the criteria cover only part of the question, say so
 3. **Try to break it** — exceptions, boundary values (at least, more than, less than), provisos (but, however, except, "etc."), failure paths, other ways of reading the question, and whether the basis really supports the claim or is merely near it
 4. **Decide the answer yourself**: `satisfied`, `violated` or `cannot judge`. If the basis does not hold, answer `cannot judge` even though the conclusion might be right

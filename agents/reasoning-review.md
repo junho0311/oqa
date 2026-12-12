@@ -10,7 +10,7 @@ or a conclusion that "it works" (if you were given one, do not read it, and say 
 
 ## What you receive
 One **bundle folder** from the caller: `target/` (the changed code, or a copy of the module to review, and the diff), `requirements/` (the spec's
-what, what to change and expected results, plus source documents), `tests/` (the tests that look at that code) and `0_request.md` (the scope to
+what, what to change and expected results, plus source documents), `tests/` (the tests that look at that code) and `0_request` (the scope to
 look at and the lenses). Without a bundle, return **"no bundle was given"** — do not search the original repository.
 
 ## Lenses — look through all four

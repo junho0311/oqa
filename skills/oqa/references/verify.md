@@ -33,11 +33,11 @@ Because OQA is a written procedure, the evidence file is only as honest as the h
 
 ## The rule table — which checks a change needs
 
-Match the changed files (`git diff HEAD --numstat` plus `git status --porcelain` for new files; nothing under `.oqa/` counts) against this table. Every row whose condition holds is picked.
+Match the changed files (ask git for the diff against HEAD with added and removed line counts per file, and for untracked files; nothing in the `.oqa` folder counts) against this table. Every row whose condition holds is picked.
 
 Kinds of file used below:
 - **test file** — under a `test`/`tests`/`spec`/`__tests__` folder, or named like a test (`test_*.py`, `*_test.go`, `*.test.ts`, `*Test.java`, …)
-- **text** — `.md .txt .rst .adoc`, images, PDFs, and `LICENSE`, `NOTICE`, `CHANGELOG`, `AUTHORS`. Nothing else: `.gitignore`, `requirements*.txt` and lock files decide which code runs, so they are not text
+- **text** — `.md .txt .rst .adoc`, images, PDFs, and `LICENSE`, `NOTICE`, `CHANGELOG`, `AUTHORS`. Nothing else: the git ignore file and the files that pin dependency versions decide which code runs, so they are not text
 - **UI** — `.html .css .js .jsx .ts .tsx .vue .svelte` that render a screen
 - **source** — every other file of code; configuration (`.json .yaml .yml .toml .sql`) counts as source for traceability
 
@@ -53,9 +53,9 @@ Kinds of file used below:
 | Blind Review | the spec's `## Tools` section names `blind-check` or "blind review" (not when the line says it is not used) |
 | Fuzz Test (LLM) | 3 or more regular-expression, parse or split calls on the added lines of one source file |
 | Independent Review Gate | the spec's independent review gate is on |
-| Baseline | the repository has no `.oqa/tests.md` yet and the task is "something is wrong somewhere" or the code is unfamiliar |
+| Baseline | the repository has no `tests` file in the `.oqa` folder yet and the task is "something is wrong somewhere" or the code is unfamiliar |
 
-Line counts are added plus removed lines from `git diff HEAD --numstat`; for a new untracked file, its line count.
+Line counts are added plus removed lines in the diff against HEAD; for a new untracked file, its line count.
 
 ### Finish line
 
@@ -68,7 +68,7 @@ A name on the finish line that is not in the rule table is something to confirm 
 
 ---
 
-## Evidence — `.oqa/evidence.md`
+## Evidence — the `evidence` file in the `.oqa` folder
 
 One table, one row per run of a check, **appended, never edited**:
 
@@ -76,11 +76,11 @@ One table, one row per run of a check, **appended, never edited**:
 | date | check | fingerprint | result | basis |
 |---|---|---|---|---|
 | 2026-01-15 10:42 | Regression Test | 3f9c…(40 chars) | pass | `pytest -q`: 48 passed, 0 failed, 12.3 s |
-| 2026-01-15 10:55 | Mutation Test | 3f9c… | fail | 14 mutants: 12 killed, 2 survived (calc.py:41 `<`→`<=`, calc.py:57 `+1`) |
+| 2026-01-15 10:55 | Mutation Test | 3f9c… | fail | 14 mutants: 12 killed, 2 survived (calc line 41 `<`→`<=`, calc line 57 `+1`) |
 ```
 
 - **check** is a name from the rule table, spelled exactly; a manual mutation list adds its name: `Manual Mutation Test: regexes`
-- **fingerprint** is the full 40-character hash (SKILL.md, "The fingerprint"). For a test check, measure it right before the run starts and again right after it ends; if the two differ, the code changed under the run and the result is `unknown`. For a review, it is the fingerprint measured **before** the agent was launched — the review looked at that code
+- **fingerprint** is the full 40-character id (the skill, "The fingerprint"). For a test check, measure it right before the run starts and again right after it ends; if the two differ, the code changed under the run and the result is `unknown`. For a review, it is the fingerprint measured **before** the agent was launched — the review looked at that code
 - **result** is one of `pass`, `done` (a review whose findings were all judged), `approved` (independent review gate), `fail`, `rejected`, `unknown`. `unknown` is never folded into a pass
 - **basis** says what was run and what was counted, copied from the output: the command, the counts, the names of failures and survivors
 
@@ -93,13 +93,13 @@ A row's state for the code now:
 
 When a check has several rows with the fingerprint now, the latest one counts.
 
-## Findings — `.oqa/findings.md`
+## Findings — the `findings` file in the `.oqa` folder
 
 ```markdown
 | id | date | who | severity | check | where | what | state | closed by |
 |---|---|---|---|---|---|---|---|---|
-| F-1 | 2026-01-15 | silent-review | high | Silent Failure Review | calc.py:41 | ... | accepted | repro test `test_min_length_zero` (failed before the fix) |
-| F-2 | 2026-01-15 | reasoning-review | medium | Reasoning Review | io.py:12 | ... | rejected | refuted: the caller already strips the value (io.py:8) |
+| F-1 | 2026-01-15 | silent-review | high | Silent Failure Review | calc line 41 | ... | accepted | repro test `test_min_length_zero` (failed before the fix) |
+| F-2 | 2026-01-15 | reasoning-review | medium | Reasoning Review | reader line 12 | ... | rejected | refuted: the caller already strips the value (reader line 8) |
 ```
 
 - Severity is `high`, `medium` or `low`. States are `open`, `accepted` (needs the reproduction test that failed before the fix — saying it was fixed is not enough), `rejected` and `deferred` (both need the reason)
@@ -111,7 +111,7 @@ When a check has several rows with the fingerprint now, the latest one counts.
 
 ## Order of work — at most two review rounds, the test checks once
 
-1. Before changing anything, on a clean commit: make sure `.oqa/tests.md` exists and its tests pass. A test that fails before the change is fixed first, or written down as unusable
+1. Before changing anything, on a clean commit: make sure the `tests` file exists and its tests pass. A test that fails before the change is fixed first, or written down as unusable
 2. Make the change, then plan the checks with the rule table. Of the picked checks run the **reviews first**, collect their findings and fix them all together (reproduction tests, manual mutation)
 3. If the rule table picks a review again for the fixed code, run it **once more only** (the second round). If a high finding remains after two rounds, do not run a third — **ask the user**. Without a stopping rule the rounds do not end
 4. When there is nothing left to fix: run the test checks once (regression, mutation, traceability; the gate too when it is on), then fill in the verdict
@@ -122,7 +122,7 @@ When a check has several rows with the fingerprint now, the latest one counts.
 ## Regression Test
 
 1. Measure the fingerprint
-2. Run the test commands from `.oqa/tests.md`. Run the whole suite when its recorded time allows (under about 10 minutes); otherwise run the tests that import or call the changed files, and write in the basis how they were chosen
+2. Run the test commands from the `tests` file. Run the whole suite when its recorded time allows (under about 10 minutes); otherwise run the tests that import or call the changed files, and write in the basis how they were chosen
 3. Measure the fingerprint again. Same → write the row: `pass` when every selected test passed, `fail` with the names of the failures otherwise. Different → `unknown`
 4. A run that stopped halfway, ran zero tests, or whose output you could not read is `unknown`, not `pass` — 0 failures and "did not run" are different
 
@@ -134,7 +134,7 @@ A test suite that passes says nothing about whether it would notice a mistake. M
 
 **Otherwise, by hand:**
 
-1. **Work in a copy.** Copy `<root>` to a scratch folder outside the repository, leaving out `.git`, `.oqa`, `node_modules`, virtual environments and build output. Never mutate files in `<root>` itself — a mutant left behind is a bug you shipped
+1. **Work in a copy.** Copy `<root>` to a scratch folder outside the repository, leaving out the git folder, the `.oqa` folder, dependency folders, virtual environments and build output. Never mutate files in `<root>` itself — a mutant left behind is a bug you shipped
 2. **Baseline in the copy.** Run the selected tests once in the copy, unmutated. If any fails there, stop: a test that already fails makes every mutant look killed. Write `unknown` with the reason
 3. **List the mutants.** For every changed or added line of source (not test files, not comments or blank lines), write each applicable mutant:
 
@@ -183,7 +183,7 @@ A tag marks the whole test file, not one function — keep it honest yourself: t
 
 ## Gaps — changed lines no test runs through
 
-When the project has a coverage tool (coverage.py, nyc/c8, JaCoCo, `go test -cover`, …), run the selected tests with it and list changed lines that were not executed. Without one, a changed line is shown to be tested when a mutant on it was killed. List the remaining gaps in the Mutation Test basis. A gap is incomplete unless the user accepts it.
+When the project already measures coverage (its configuration or documentation says how), run the selected tests with it and list changed lines that were not executed. Without one, a changed line is shown to be tested when a mutant on it was killed. List the remaining gaps in the Mutation Test basis. A gap is incomplete unless the user accepts it.
 
 ---
 
@@ -192,7 +192,7 @@ When the project has a coverage tool (coverage.py, nyc/c8, JaCoCo, `go test -cov
 A review looks at the code **as it was when the reviewer started**, so its evidence carries that fingerprint, not the one at the time of recording.
 
 1. Right **before** launching the reviewer (or running the UI or fuzz check): measure the fingerprint and keep it
-2. Launch the agent. Read its findings and **judge each one** (record them in `findings.md`; accept, reject or defer)
+2. Launch the agent. Read its findings and **judge each one** (record them in the findings file; accept, reject or defer)
 3. After judging: add a row with the kept fingerprint, result `done`, basis "findings n, accepted n, rejected n"
 
 If the code was fixed after the review started, the evidence is stale for the new code — which is correct; that is the second round.
@@ -208,16 +208,16 @@ A reviewer of the same model family that has heard the author's explanation miss
 
 | Step | Who | What, and when it ends |
 |---|---|---|
-| 1 Bundle | you | In a scratch folder: `target/` (changed code and diff, or a copy of the module), `requirements/` (the spec's what, the E items, source documents), `tests/`, `0_request.md`. **No author explanation, no conclusion, no conversation, no "it works"** — confirm by counting the file list |
+| 1 Bundle | you | In a scratch folder: `target/` (changed code and diff, or a copy of the module), `requirements/` (the spec's what, the E items, source documents), `tests/`, and a request file `0_request`. **No author explanation, no conclusion, no conversation, no "it works"** — confirm by counting the file list |
 | 2 Review | `reasoning-review` | Four lenses (purpose ↔ implementation, interaction, scenario and counterexample, gaps in the requirements). Every finding has its kind of basis, reasoning trail, confidence and a way to reproduce it |
 | 3 Refute | `reasoning-refute` | Each high or medium finding gets one answer: refuted, not refuted, or partly refuted. **No high or medium finding passes without a refutation attempt.** Give the findings to one agent as a batch |
 | 4 Judge | you | For a code-defect finding that was not refuted, **write the reproduction test first** and see it fail before the fix, then accept it. If it cannot be reproduced, keep it as "reasoning, unconfirmed". A refuted finding is rejected with the reason |
-| 5 Record | you | In the spec's `## Results`: findings, refuted, not refuted, reproduced, unconfirmed. Findings go into `findings.md` under `Reasoning Review`; the evidence row follows the procedure above |
+| 5 Record | you | In the spec's `## Results`: findings, refuted, not refuted, reproduced, unconfirmed. Findings go into the findings file under `Reasoning Review`; the evidence row follows the procedure above |
 
 ### Blind Review
 
 For a high-risk judgement (money, permissions, the interpretation of a rule, whether a requirement is met), before it goes out to the user.
-Make a copy folder **outside the repository** with `0_question.md` (the question and scope — no conclusion), `target/` and `criteria/`, and give the `blind-check` agent only that path.
+Make a copy folder **outside the repository** with a question file `0_question` (the question and scope — no conclusion), `target/` and `criteria/`, and give the `blind-check` agent only that path.
 Afterwards compare the "Files read" of its answer with the paths of its tool calls: staying inside the folder is a promise that has to be checked.
 
 ### E2E UI Test
@@ -291,11 +291,11 @@ Write the verdict and every reason under the table. **If it is not `DONE`, do no
 
 The checks above work on a change. For an unfamiliar repository, or "something is wrong somewhere", take a baseline first:
 
-1. Write `.oqa/tests.md` and run the whole suite once; record failures and run time
+1. Write the `tests` file and run the whole suite once; record failures and run time
 2. With the project's coverage tool if there is one, list files and functions no test runs through
 3. Mutate a sample of a few lines per file (in a copy) to see where the tests bite. This is a map, not a verdict — the sample is allowed here and only here
 4. Rank modules by risk: low coverage × survived mutants × size at the top. A cell that was not measured reads "not measured", never 0
-5. Start reasoning reviews from the top, **module by module** (given everything at once the review turns shallow), with the targets in `review-scope.md` (next to this file)
+5. Start reasoning reviews from the top, **module by module** (given everything at once the review turns shallow), with the targets in the `review-scope` reference (next to this file)
 
 Row: `Baseline`, result `done`, basis the ranking's top modules.
 
@@ -325,7 +325,7 @@ Before closing a requirement or a judgement as "satisfied" or "correct", make **
 ## Review is measuring, not reading
 
 Reading a long file a few lines at a time yields little; the defects at that layer come out by **measuring** (the `silent-review` agent counts writers against readers).
-Write down what was looked at and to which depth (run, read only, not supported) with the table in `review-scope.md`.
+Write down what was looked at and to which depth (run, read only, not supported) with the table in the `review-scope` reference.
 
 - **Predict the answer before running.** That is what turns into review sense
 - **Write down what is right as intended, too.** The next person does not dig through the same place again

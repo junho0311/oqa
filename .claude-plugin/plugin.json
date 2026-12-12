@@ -1,7 +1,7 @@
 {
   "name": "oqa",
   "displayName": "OQA",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Evidence-based verification for code changes: picks the checks a change needs, breaks the changed lines on purpose to see that the tests notice, traces requirements to tests, and only says DONE when evidence recorded against the current code fingerprint exists.",
   "author": { "name": "junho" },
   "license": "MIT",

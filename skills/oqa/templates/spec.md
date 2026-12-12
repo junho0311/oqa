@@ -13,7 +13,7 @@ Written <date>
 
 ## Finish line
 - Regression Test · Mutation Test · Requirements Traceability
-<- the checks this work must satisfy; names from the rule table in references/verify.md, and nothing else on that line
+<- the checks this work must satisfy; names from the rule table in the verify reference, and nothing else on that line
 
 ## Tools
 - Building:
