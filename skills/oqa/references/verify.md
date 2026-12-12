@@ -36,10 +36,10 @@ Because OQA is a written procedure, the evidence file is only as honest as the h
 Match the changed files (ask git for the diff against HEAD with added and removed line counts per file, and for untracked files; nothing in the `.oqa` folder counts) against this table. Every row whose condition holds is picked.
 
 Kinds of file used below:
-- **test file** — under a `test`/`tests`/`spec`/`__tests__` folder, or named like a test (`test_*.py`, `*_test.go`, `*.test.ts`, `*Test.java`, …)
-- **text** — `.md .txt .rst .adoc`, images, PDFs, and `LICENSE`, `NOTICE`, `CHANGELOG`, `AUTHORS`. Nothing else: the git ignore file and the files that pin dependency versions decide which code runs, so they are not text
-- **UI** — `.html .css .js .jsx .ts .tsx .vue .svelte` that render a screen
-- **source** — every other file of code; configuration (`.json .yaml .yml .toml .sql`) counts as source for traceability
+- **test file** — under a folder named for tests, or named like a test by the conventions of the project's language (a name that starts or ends with "test")
+- **text** — Markdown, plain-text, reStructuredText and AsciiDoc documents, images, PDFs, and the license, notice, changelog and authors files. Nothing else: the git ignore file and the files that list what the project depends on decide which code runs, so they are not text
+- **UI** — web pages, stylesheets and front-end scripts or components that render a screen
+- **source** — every other file of code; configuration (JSON, YAML, TOML, SQL) counts as source for traceability
 
 | Check | Picked when |
 |---|---|
@@ -130,11 +130,11 @@ When a check has several rows with the fingerprint now, the latest one counts.
 
 A test suite that passes says nothing about whether it would notice a mistake. Mutation testing makes small mistakes on purpose in the changed lines and checks that a test fails.
 
-**If the project already uses a mutation-testing tool** (its configuration or documentation says so), use it on the changed lines and copy its counts into the row. Do not add one to the project without asking the user.
+**If the project already uses a mutation-testing tool** (its configuration or documentation says so), use it on the changed lines and copy its counts into the row. If it does not, make the mutants by hand as below.
 
 **Otherwise, by hand:**
 
-1. **Work in a copy.** Copy `<root>` to a scratch folder outside the repository, leaving out the git folder, the `.oqa` folder, dependency folders, virtual environments and build output. Never mutate files in `<root>` itself — a mutant left behind is a bug you shipped
+1. **Work in a copy.** Copy `<root>` to a scratch folder outside the repository, leaving out the git folder, the `.oqa` folder and generated output. A large folder of third-party code may be left out only if the tests still pass in the copy without it (step 2 shows that). Never mutate files in `<root>` itself — a mutant left behind is a bug you shipped
 2. **Baseline in the copy.** Run the selected tests once in the copy, unmutated. If any fails there, stop: a test that already fails makes every mutant look killed. Write `unknown` with the reason
 3. **List the mutants.** For every changed or added line of source (not test files, not comments or blank lines), write each applicable mutant:
 
@@ -229,7 +229,7 @@ Drive the real screen with whatever browser tool the project or the session has,
 | Task | Who |
 |---|---|
 | Write, **in one batch** (about 100), inputs a person would really type and commonly gets wrong, with their expected values — given only the requirements, not the code | a small-model subagent |
-| Run them through the code and compare | the project's own test runner (add them as a parametrised test) |
+| Run them through the code and compare | the project's own test runner (one table-driven test over all the inputs) |
 | A mismatch is a **candidate** — the small model's expected value may be wrong. Open the requirements and judge each one | you |
 
 Model calls must not grow with the number of inputs — generate in one batch and let the test runner do the running.
